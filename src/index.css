@@ -1,0 +1,288 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+.gradient-btn-wrap {
+  position: relative;
+  display: inline-block;
+  border-radius: 0.75rem;
+  overflow: visible; /* allow aura to show */
+  /* interactive vars (updated by JS on pointer move) */
+  --aura-opacity: 0;
+  --aura-scale: 0.96;
+  --btn-scale: 1;
+  --btn-tilt-x: 0px;
+  --btn-tilt-y: 0px;
+}
+
+.gradient-btn-wrap .gradient-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: linear-gradient(120deg, var(--btn-grad-1), var(--btn-grad-2), var(--btn-grad-3));
+  background-size: 200% 200%;
+  filter: brightness(var(--btn-brightness));
+  transition: transform 0.45s ease, opacity 0.45s ease, filter 0.25s ease;
+  opacity: 1;
+  pointer-events: none;
+  animation: softShift 6s ease-in-out infinite;
+  transform: translate(var(--btn-tilt-x), var(--btn-tilt-y)) scale(var(--btn-scale));
+}
+
+/* Aura (blurred glow) — uses the same gradient, blurred and scaled */
+.gradient-btn-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -10px; /* spread the aura */
+  z-index: -1; /* sit behind the gradient-bg */
+  border-radius: inherit;
+  background: linear-gradient(120deg, var(--btn-grad-1), var(--btn-grad-2), var(--btn-grad-3));
+  background-size: 200% 200%;
+  filter: blur(20px) saturate(1.15) brightness(var(--btn-brightness));
+  opacity: var(--aura-opacity, 0);
+  transform: scale(var(--aura-scale, 0.96));
+  transition: opacity 350ms ease, transform 450ms ease;
+  pointer-events: none;
+  animation: softShift 6s ease-in-out infinite;
+}
+
+.gradient-btn-wrap:hover::after,
+.gradient-btn-wrap:focus-within::after {
+  /* when using CSS hover fallback, increase aura slightly */
+  opacity: calc(var(--aura-opacity, 0) + 0.12);
+  transform: scale(calc(var(--aura-scale, 0.96) + 0.08));
+}
+
+.gradient-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border-radius: inherit;
+  color: white;
+  transform: translate(var(--btn-tilt-x), var(--btn-tilt-y)) scale(var(--btn-scale));
+  transition: transform 220ms cubic-bezier(.2,.9,.2,1);
+}
+
+/* Background animated blobs (anime.js) */
+:root {
+  --blob-1: rgba(106,17,203,0.12);
+  --blob-2: rgba(37,117,252,0.10);
+  --blob-3: rgba(0,201,255,0.08);
+}
+
+html.dark {
+  --blob-1: rgba(58,30,70,0.12);
+  --blob-2: rgba(24,42,66,0.10);
+  --blob-3: rgba(10,20,36,0.08);
+}
+
+.bg-anim-container {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.bg-blob {
+  position: absolute;
+  width: 38vmax;
+  height: 38vmax;
+  left: 50%;
+  top: 20%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, var(--blob-1), transparent 30%),
+              radial-gradient(circle at 70% 70%, var(--blob-2), transparent 30%),
+              radial-gradient(circle at 50% 50%, var(--blob-3), transparent 40%);
+  filter: blur(72px) saturate(1.05);
+  opacity: 0.9;
+}
+
+.bg-blob:nth-child(2) { left: 20%; top: 50%; width: 26vmax; height: 26vmax; opacity: 0.7; }
+.bg-blob:nth-child(3) { left: 80%; top: 50%; width: 30vmax; height: 30vmax; opacity: 0.7; }
+.bg-blob:nth-child(4) { left: 10%; top: 15%; width: 20vmax; height: 20vmax; opacity: 0.45; }
+.bg-blob:nth-child(5) { left: 90%; top: 85%; width: 26vmax; height: 26vmax; opacity: 0.45; }
+
+
+/* Dial (SVG) placement and basic styles */
+.bg-dial-container {
+  position: absolute;
+  right: 6vw;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(60vmin, 720px);
+  height: min(60vmin, 720px);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.95;
+}
+
+.bg-dial {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 8px 30px rgba(0,0,0,0.45));
+}
+
+.dial-group .dial-ring { transform-origin: 200px 200px; }
+.dial-group .orbit-dot { transform-origin: 0 0; }
+
+/* CSS fallback animations if anime.js fails to load */
+@keyframes ring1RotateFallback {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes ring2RotateFallback {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+@keyframes dotOrbitX {
+  0% { transform: translateX(140px) translateY(0); }
+  50% { transform: translateX(-140px) translateY(0); }
+  100% { transform: translateX(140px) translateY(0); }
+}
+
+.ring-1 { animation: ring1RotateFallback 24s linear infinite; transform-origin: center; }
+.ring-2 { animation: ring2RotateFallback 18s linear infinite; transform-origin: center; }
+.orbit-dot { animation: dotOrbitX 6.5s ease-in-out infinite; }
+
+
+
+html.dark {
+  --btn-grad-1: #2a1a3d;
+  --btn-grad-2: #17325a;
+  --btn-grad-3: #07203a;
+  --btn-brightness: 0.86;
+}
+
+@keyframes softShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gradient-btn-wrap {
+  position: relative;
+  display: inline-block;
+  border-radius: 0.75rem;
+  overflow: visible; /* allow aura to show */
+}
+
+.gradient-btn-wrap .gradient-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(120deg, var(--btn-grad-1), var(--btn-grad-2), var(--btn-grad-3));
+  background-size: 200% 200%;
+  filter: brightness(var(--btn-brightness));
+  transition: transform 0.45s ease, opacity 0.45s ease, filter 0.25s ease;
+  opacity: 1;
+  pointer-events: none;
+  animation: softShift 6s ease-in-out infinite;
+}
+
+/* Aura (blurred glow) — uses the same gradient, blurred and scaled */
+.gradient-btn-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -8px; /* spread the aura */
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(120deg, var(--btn-grad-1), var(--btn-grad-2), var(--btn-grad-3));
+  background-size: 200% 200%;
+  filter: blur(18px) saturate(1.15) brightness(var(--btn-brightness));
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 350ms ease, transform 450ms ease;
+  pointer-events: none;
+}
+
+.gradient-btn-wrap:hover::after,
+.gradient-btn-wrap:focus-within::after {
+  opacity: 0.9;
+  transform: scale(1.06);
+}
+
+.gradient-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border-radius: inherit;
+  color: white;
+}
+
+/* slightly stronger text shadow in light mode */
+html:not(.dark) .gradient-btn { text-shadow: 0 1px 0 rgba(0,0,0,0.06); }
+
+
+/* Animated, theme-aware gradient buttons */
+:root {
+  /* Light-mode vibrant palette */
+  --btn-grad-1: #6a11cb;
+  --btn-grad-2: #2575fc;
+  --btn-grad-3: #00c9ff;
+  --btn-brightness: 1.08;
+}
+
+html.dark {
+  /* Darker, muted palette for dark mode */
+  --btn-grad-1: #2a1a3d;
+  --btn-grad-2: #17325a;
+  --btn-grad-3: #07203a;
+  --btn-brightness: 0.86;
+}
+
+@keyframes softShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gradient-btn-wrap {
+  position: relative;
+  display: inline-block;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.gradient-btn-wrap .gradient-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(120deg, var(--btn-grad-1), var(--btn-grad-2), var(--btn-grad-3));
+  background-size: 200% 200%;
+  filter: brightness(var(--btn-brightness));
+  transition: transform 0.6s ease, opacity 0.45s ease, filter 0.25s ease;
+  opacity: 0.95;
+  animation: softShift 6s ease-in-out infinite;
+}
+
+.gradient-btn-wrap:hover .gradient-bg {
+  transform: scale(1.06) translateZ(0);
+  opacity: 1;
+}
+
+.gradient-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  border-radius: inherit;
+  color: white;
+}
+
+/* Slightly stronger outline/shadow in light mode */
+html:not(.dark) .gradient-btn {
+  text-shadow: 0 1px 0 rgba(0,0,0,0.06);
+}
+
